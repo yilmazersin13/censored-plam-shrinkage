@@ -1,7 +1,7 @@
 # Data examples of the paper (Section 8): PBC data (p < n) and VDX breast cancer data (p > n).
 
 
-if (!file.exists("functions_ch4.R"))
+if (!file.exists("functions.R"))
   stop("functions_ch4.R not found. Set the working directory to the folder code ",
        "(RStudio: Session > Set Working Directory > To Source File Location) and run again.")
 
@@ -10,8 +10,8 @@ library(survival)  # data pbc and Kaplan-Meier curves
 library(parallel)
 
 # 2. Functions
-source("functions_ch4.R")
-if (!exists("lasso_path_sets")) stop("functions_ch4.R of this repository is needed")
+source("functions.R")
+if (!exists("lasso_path_sets")) stop("functions.R of this repository is needed")
 
 # Weighted ridge estimates (28) through an SVD (faster for large p, same estimates as functions_ch4.R)
 # Important: these two definitions replace the ones of functions_ch4.R in this script
