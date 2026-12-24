@@ -9,8 +9,8 @@ run_simulation <- TRUE  # FALSE: only tables and figures from the saved results
 make_outputs <- TRUE
 overwrite <- FALSE  # TRUE: run finished settings again
 
-if (!file.exists("functions_ch4.R")) {
-  stop("functions_ch4.R not found. Set the working directory to the folder code ",
+if (!file.exists("functions.R")) {
+  stop("functions.R not found. Set the working directory to the folder code ",
        "(Session > Set Working Directory > To Source File Location) and run again.")
 }
 
@@ -18,8 +18,8 @@ if (!file.exists("functions_ch4.R")) {
 library(parallel)
 
 # 2. Functions
-source("functions_ch4.R")
-if (!exists("lasso_path_sets")) stop("functions_ch4.R of this repository is needed")
+source("functions.R")
+if (!exists("lasso_path_sets")) stop("functions.R of this repository is needed")
 
 
 f1 <- function(t) sin(2 * pi * t)
