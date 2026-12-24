@@ -1,5 +1,5 @@
 # Data examples of the paper (Section 8): PBC data (p < n) and VDX breast cancer data (p > n).
-# Important: vdx.rds must be in the folder code (see data/README.md).
+
 
 if (!file.exists("functions_ch4.R"))
   stop("functions_ch4.R not found. Set the working directory to the folder code ",
@@ -33,7 +33,7 @@ ridge_path <- function(z, X, SA, w, S1, cs) {
     bt
   })
 }
-# Post-selection weighted ridge (28) and threshold (29)
+# Post-selection weighted ridge  and threshold 
 weighted_ridge <- function(z, X, SA, w, S1, kappa1, kappa2, nu = 1/8) {
   n <- length(z); p <- ncol(X)
   an <- kappa1 * n^(-nu)
@@ -45,7 +45,7 @@ weighted_ridge <- function(z, X, SA, w, S1, kappa1, kappa2, nu = 1/8) {
   list(beta_tilde = bt, beta = bh, S2 = out[bh[out] != 0], an = an, rn = rn)
 }
 
-# Ties: an uncensored case before a censored case with the same time (Section 2.2), by a shift of 1e-8
+#  an uncensored case before a censored case with the same time 
 tie_break <- function(z, delta, key) {
   o <- order(z, 1 - delta, key)
   pos <- ave(seq_along(o), z[o], FUN = seq_along) - 1
@@ -55,7 +55,7 @@ tie_break <- function(z, delta, key) {
 }
 
 # Standardize X and rescale tm to [0, 1] with the rows ref
-# Important: in the prediction comparison ref = training rows only
+
 scale_by <- function(X, ref) {
   X <- sweep(X, 2, colMeans(ref))
   sweep(X, 2, apply(ref, 2, sd), "/")
@@ -85,7 +85,7 @@ pbc_raw <- function(d, log_labs) {
 }
 
 # VDX: additive part age; linear part ER status and the probes with the largest variance (p = 2n)
-# Important: filter and scaling from the rows 'rows' only (training rows in the prediction comparison)
+# filter and scaling from the rows 'rows' only (training rows in the prediction comparison)
 vdx_prepare <- function(G0, C0, tr0, rows, n_genes) {
   v <- apply(G0[rows, , drop = FALSE], 2, var)
   genes <- order(-v)[1:n_genes]
@@ -122,19 +122,19 @@ additive_given_beta <- function(z, delta, X, beta, tmat, lambda, w, basis) {
 # Partial residuals of the uncensored cases (dots in the figures)
 partial_res <- function(fit, delta) (fit$f + fit$eps)[delta == 1, , drop = FALSE]
 
-# Weight pi(*) of the FM estimator in each estimator, eqs. (22) to (24)
+# Weight pi(*) of the FM estimator in each estimator
 pi_factors <- function(Tn, p2, alpha) {
   c(FM = 1, SM = 0, PT = as.numeric(Tn > qchisq(1 - alpha, p2)), S = 1 - (p2 - 2) / Tn, PS = max(0, 1 - (p2 - 2) / Tn))
 }
 
-# Degrees of freedom of each additive function, tr(S) of eq. (8)
+# Degrees of freedom of each additive function, tr(S) 
 comp_df <- function(tmat, w, lambda) {
   u <- w > 0
   sapply(seq_len(ncol(tmat)), function(k) tryCatch(smoother_chol(additive_basis(tmat[u, k, drop = FALSE]), w[u], lambda[k])$trSA,
                                                         error = function(e) NA))
 }
 
-# Condition (R2)
+# Condition 
 r2_holds <- function(X, tmat, delta) {
   D <- cbind(1, X, tmat)[delta == 1, , drop = FALSE]
   qr(D)$rank == ncol(D)
@@ -146,7 +146,7 @@ pe_km <- function(z, delta, zhat) {
   colSums(w * (z - as.matrix(zhat))^2)
 }
 
-# One fit of the p < n procedure (Section 4)
+# One fit of the p < n procedure 
 pbc_fit <- function(z, delta, X, tmat, set, idx1 = NULL, lambda_fix = NULL) {
   r <- lowdim_estimators(z, delta, X, tmat, set$lambda_grid, idx1 = idx1, alpha = set$alpha, refine = set$refine,
                          gam = set$gam, lambda_fix = lambda_fix)
@@ -159,7 +159,7 @@ pbc_fit <- function(z, delta, X, tmat, set, idx1 = NULL, lambda_fix = NULL) {
   r
 }
 
-# PBC analysis: data fit, diagnostics and the bootstrap check of (21)
+# PBC analysis: data fit, diagnostics and the bootstrap check 
 pbc_analysis <- function(d, log_labs, set) {
   raw <- pbc_raw(d, log_labs)
   n <- length(raw$z)
@@ -200,8 +200,7 @@ pbc_analysis <- function(d, log_labs, set) {
                   b2hat = b2))
 }
 
-# Bootstrap of the whole PBC fit (KM weights recomputed; partition and lambda of the data fit kept)
-# Important: lambda is not chosen again in the resamples (repeated cases)
+
 pbc_boot_job <- function(b, dat, set) {
   set.seed(set$seed_pbc_boot + b)
   i <- sample.int(dat$n, dat$n, replace = TRUE)
@@ -217,7 +216,7 @@ pbc_boot_job <- function(b, dat, set) {
   }, error = function(e) list(ok = FALSE, msg = conditionMessage(e)))
 }
 
-# Prediction comparison, PBC: 70% training, 30% test; everything is done again on the training rows
+# Prediction comparison, PBC: 70% training, 30% test
 pbc_split_job <- function(s, dat, set) {
   set.seed(set$seed_pbc_split + s)
   tr <- sort(sample.int(dat$n, round(set$train_frac * dat$n)))
@@ -237,7 +236,7 @@ pbc_split_job <- function(s, dat, set) {
   }, error = function(e) list(ok = FALSE, msg = conditionMessage(e)))
 }
 
-# One fit of the p > n procedure (Section 5)
+# One fit of the p > n procedure 
 vdx_fit <- function(z, delta, X, tmat, set) {
   n <- length(z)
   r <- suppressMessages(highdim_estimators(z, delta, X, tmat, set$lambda_grid_hd, set$kappa1_grid, set$kappa2_grid,
@@ -255,7 +254,7 @@ vdx_fit <- function(z, delta, X, tmat, set) {
   r
 }
 
-# VDX analysis: variance filter, data fit, diagnostics
+# VDX analysis
 vdx_analysis <- function(G0, C0, tr0, time, status, set) {
   n <- length(time)
   delta <- status
@@ -297,7 +296,7 @@ vdx_analysis <- function(G0, C0, tr0, time, status, set) {
        sel = r$sel)
 }
 
-# Bootstrap of the VDX fit (S1hat, S2hat, kappa and lambda of the data fit kept)
+
 vdx_boot_job <- function(b, dat, set) {
   set.seed(set$seed_vdx_boot + b)
   n <- dat$n
@@ -355,8 +354,7 @@ vdx_split_job <- function(s, dat, set) {
   }, error = function(e) list(ok = FALSE, msg = conditionMessage(e)))
 }
 
-# Runs the jobs, in parallel when n_cores > 1
-# Important: the seed is set inside each job, so the results do not depend on the number of cores
+
 helper_names <- c("tie_break", "scale_by", "rescale01_by", "vdx_prepare", "spline_funs", "curve_values",
                   "predict_plam", "additive_given_beta", "partial_res", "pi_factors", "pe_km", "pbc_fit", "vdx_fit",
                   "ridge_path", "weighted_ridge")
@@ -391,7 +389,7 @@ split_summary <- function(split, ests) {
        msgs = table(unlist(lapply(split[!ok], function(o) o$msg))), res = split[ok])
 }
 
-# Table and figure helpers
+
 fmt <- function(x, d = 3) ifelse(is.na(x), "--", formatC(x, format = "f", digits = d))
 fmt_lam <- function(x) {
   e <- floor(log10(x))
