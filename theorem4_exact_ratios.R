@@ -1,6 +1,5 @@
-# Theorem 4 ratios ADR(FM)/ADR(*) (V = I) with the exact Sigma of the p < n designs (Appendix E.6 of Online Resource 1):
-# values in parentheses in Table 2 and dashed lines of Figure 1. Run after sim_ch4.R (about 5 minutes).
-# Sigma = upsilon2 Sx^{-1} + beta beta' (upsilon1 - upsilon3 - upsilon0 upsilon2) / upsilon0^2 (Appendix E.6)
+# Theorem 4 ratios of the p < n designs (Appendix E.6 of Sup. Mat. 1):
+
 f1 <- function(t) sin(2 * pi * t)
 f2 <- function(t) 4 * (t - 0.5)^2 - 1 / 3
 # t_k uniform, rounded to two decimals
@@ -44,7 +43,7 @@ adr_polar <- function(Sig, L, p1, p2, omega, g, nq = 1500) {
   part2 <- sweep(QD + 2 * QDM * G + QM * G^2, 2, r2 / (p2 - 1), "*")
   sum(diag(S11 - S12 %*% solve(S22, t(S12)))) + mean(part1 + part2)
 }
-# 1 - pi*(T) of the five estimators
+
 g_fun <- function(type, p2, alpha = 0.05) switch(type,
   FM = function(T) 0 * T, SM = function(T) 0 * T + 1, PT = function(T) 1 * (T <= qchisq(1 - alpha, p2)),
   S = function(T) (p2 - 2) / T, PS = function(T) pmin(1, (p2 - 2) / T))
@@ -73,8 +72,8 @@ for (k in seq_along(des)) {
 }
 saveRDS(out, file.path(res_dir, "theorem4_exact_ratios.rds"))
 
-# Table 2, values in parentheses (Delta = 0)
-cat("\nTable 2, Theorem 4 at Delta = 0 (SM, PT, S, PS):\n")
+
+
 for (o in out) cat(sprintf("  p2 = %2d, CL %2d%%: %s\n", o$p2, round(100 * o$CL),
                            paste(sprintf("%.3f", o$adr_ratio[c("SM", "PT", "S", "PS"), 1]), collapse = " ")))
 
