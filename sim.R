@@ -1,5 +1,5 @@
 # Simulation study of the paper (Section 7): p < n (settings 1 to 60) and p > n (settings 61 to 68).
-# Important: keep the computer awake during the full run (about 4 hours on 4 cores).
+
 
 # Switches
 run_part <- "both"  # "lowdim", "highdim" or "both"
@@ -21,7 +21,7 @@ library(parallel)
 source("functions_ch4.R")
 if (!exists("lasso_path_sets")) stop("functions_ch4.R of this repository is needed")
 
-# Data, p < n: y = x'beta + f1(t1) + f2(t2) + eps, x ~ N(0, Sx), t uniform (two decimals), normal censoring
+
 f1 <- function(t) sin(2 * pi * t)
 f2 <- function(t) 4 * (t - 0.5)^2 - 1 / 3
 gen_lowdim <- function(n, beta, rho, mu_c, sd_c, sig = 0.5, Cx = NULL, dig = 2) {
@@ -45,7 +45,7 @@ gen_highdim <- function(n, beta, mu_c, sd_c, sig = 0.5) {
   list(z = pmin(y, cc), delta = as.numeric(y <= cc), X = X, tmat = tmat, y = y)
 }
 
-# Censoring: sd_c = 2 sd(y), mu_c such that P(c < y) = CL
+# Censoring
 calib_censoring <- function(beta, rho, CL, N = 2e5, Cx = NULL) {
   yv <- gen_lowdim(N, beta, rho, Inf, 1, Cx = Cx)$y
   sd_c <- 2 * sd(yv)
@@ -61,7 +61,7 @@ calib_censoring_hd <- function(beta, CL, N = 2e5, sig = 0.5) {
   c(mu_c = mu_c, sd_c = sd_c)
 }
 
-# Sigma = P^{-1} Pi P^{-1} of Theorem 1, Monte Carlo estimate
+# Sigma 
 pop_sigma <- function(beta, rho, cal, N = 4000, nsam = 6, Cx = NULL) {
   p <- length(beta)
   Sx <- if (is.null(Cx)) rho^abs(outer(1:p, 1:p, "-")) else Cx
@@ -73,7 +73,7 @@ pop_sigma <- function(beta, rho, cal, N = 4000, nsam = 6, Cx = NULL) {
   Si %*% Pi %*% Si
 }
 
-# Theorem 4, eqs. (35) and (36), with V = I
+
 e_rm <- function(type, r, m, p2, Delta, alpha = 0.05) {
   df <- p2 + m
   crit <- qchisq(1 - alpha, p2)
@@ -94,7 +94,7 @@ adr <- function(type, Sig, L, p1, p2, Delta, om, alpha = 0.05) {
   sum(diag(G))
 }
 
-# Fitted functions on the grid t = 0, 0.01, ..., 1
+# Fitted functions 
 fun_on_grid <- function(fit, tmat, tgrid) {
   sapply(1:ncol(tmat), function(k) {
     v <- sort(unique(tmat[, k]))
@@ -109,8 +109,7 @@ mse_f <- function(fit, tmat) {
   sum((ft - fit$f)^2) / nrow(tmat)
 }
 
-# One replication, p < n
-# Important: seed = 1e5 * setting + replication, so the results do not depend on the number of cores
+
 one_rep_lowdim <- function(r, s) {
   t0 <- proc.time()[3]
   set.seed(1e5 * s$id + r)
@@ -149,7 +148,7 @@ one_rep_lowdim <- function(r, s) {
   c(list(r = r), out, list(time = unname(proc.time()[3] - t0)))
 }
 
-# One replication, p > n; s2_hat < 3 counts as a failed replication
+
 one_rep_highdim <- function(r, s) {
   t0 <- proc.time()[3]
   seed <- 1e5 * s$id + r
@@ -235,7 +234,7 @@ fail_reasons <- function(obj) {
   if (length(rs) == 0) "none" else paste(names(table(rs)), table(rs), sep = ": ", collapse = "; ")
 }
 
-# run_info.txt: R version, times, failed replications by reason
+
 write_run_info <- function() {
   L <- c(paste("Simulation study (sim_ch4.R).", if (quick_test) "QUICK TEST: code check, not results." else "Full design."),
          paste("Written:", date()), paste("R:", R.version.string, "on", R.version$platform), paste("Cores:", n_cores),
@@ -291,7 +290,7 @@ write_run_info <- function() {
   writeLines(L, file.path(out_dir, "run_info.txt"))
 }
 
-# Monte Carlo standard error of mean(a) / mean(b) (delta method)
+
 ratio_se <- function(a, b) {
   ma <- mean(a); mb <- mean(b)
   sqrt(max(var(a) / mb^2 - 2 * ma * cov(a, b) / mb^3 + ma^2 * var(b) / mb^4, 0) / length(a))
@@ -302,7 +301,7 @@ se_lowdim <- function(V, beta1) {
   sapply(est_names, function(e) rowSums((V[, paste0(e, "_", 1:p1), drop = FALSE] - matrix(beta1, nrow(V), p1, byrow = TRUE))^2))
 }
 
-# Variance ratios at Delta = 0: plug-in (or bootstrap) variance over the Monte Carlo variance
+
 var_ratios <- function(V, n, p2) {
   mc <- n * apply(V[, paste0("b2_", 1:p2), drop = FALSE], 2, var)
   vb <- V[, paste0("vb_", 1:p2), drop = FALSE]
@@ -365,7 +364,7 @@ metrics_highdim <- function(obj) {
              time_rep = mean(vapply(obj$res, function(a) a$time, numeric(1))), wall = obj$wall)
 }
 
-# Table and figure helpers
+
 fmt <- function(x, d) ifelse(is.na(x), "--", formatC(as.numeric(x), format = "f", digits = d))
 tex_row <- function(cells) paste0(paste(cells, collapse = " & "), " \\\\")
 tex_table <- function(file, caption, label, align, head, body, size = "\\small") {
@@ -437,12 +436,11 @@ legend_f <- function(est, m = 200) legend_below(legend = c(sprintf("replications
 get_F <- function(id) rep_low[[id]]$F
 
 # 3. Parameters
-# Important: design of the paper (Section 7.1)
 p1 <- 5; b_strong <- 1.5; rho <- 0.8
 p2_set <- c(5, 15)
 CL_set <- c(0.05, 0.30)
 n_set <- c(75, 150, 300)
-Delta_set <- c(0, 2, 5, 10, 20)  # beta2 = omega / sqrt(n), omega'Sigma22^{-1}omega = Delta
+Delta_set <- c(0, 2, 5, 10, 20) 
 alpha <- 0.05
 lambda_grid <- as.matrix(expand.grid(10^(-8:0), 10^(-8:0)))  # GCV grid, then local refinement
 lg_up <- max(log10(lambda_grid)) - 0.5; lg_lo <- min(log10(lambda_grid)) + 0.5
@@ -464,10 +462,10 @@ n_rep_high <- if (quick_test) 5 else n_rep_high_full
 n_boot <- if (quick_test) 5 else n_boot_full
 B_boot <- if (quick_test) 20 else B_boot_full
 
-# Settings (the setting number enters the seed)
+# Settings 
 set_low <- expand.grid(Delta = Delta_set, n = n_set, CL = CL_set, p2 = p2_set)
 set_low$id <- 1:nrow(set_low)
-set_high <- rbind(expand.grid(CL = CL_set, weak = weak_set), expand.grid(CL = CL_set, weak = weak_set_add))  # Important: keep this order
+set_high <- rbind(expand.grid(CL = CL_set, weak = weak_set), expand.grid(CL = CL_set, weak = weak_set_add))  # keep this order
 n_high_first <- length(CL_set) * length(weak_set)
 set_high$id <- nrow(set_low) + 1:nrow(set_high)
 
@@ -480,7 +478,7 @@ out_dir <- file.path("results", if (quick_test) "simulation_quick" else "simulat
 raw_dir <- file.path(out_dir, "raw"); tab_dir <- file.path(out_dir, "tables"); fig_dir <- file.path(out_dir, "figures")
 for (dd in c(raw_dir, tab_dir, fig_dir)) dir.create(dd, recursive = TRUE, showWarnings = FALSE)
 
-# 4. Design constants (computed once and saved)
+# 4. Design constants 
 design_file <- file.path(out_dir, "design_lowdim.rds")
 if (file.exists(design_file)) design_low <- readRDS(design_file) else {
   cat("Design constants (p < n): censoring, population Sigma (about 1 minute) ...\n")
@@ -525,7 +523,7 @@ if (length(design_high) != n_design_old) saveRDS(design_high, design_file_hd)
 for (dz in design_low) cat(sprintf("p2 = %2d, CL = %.2f: mu_c = %.2f, sd_c = %.2f, realized censoring %.4f, 1'Sigma22^-1 1 = %.1f\n",
                                    dz$p2, dz$CL, dz$cal[["mu_c"]], dz$cal[["sd_c"]], dz$cens_check, dz$q1))
 
-# 5. Simulation (parallel over replications)
+# 5. Simulation 
 if (run_simulation) {
   todo <- list()
   if (run_part %in% c("lowdim", "both")) todo <- c(todo, lapply(1:nrow(set_low), make_s_low))
