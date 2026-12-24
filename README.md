@@ -1,10 +1,5 @@
 # Pretest and shrinkage estimation in right-censored partially linear additive models
 
-R code for the paper
-
-Yılmaz, E., Aydın, D. and Ahmed, S. E. Pretest and Shrinkage Estimation in Right-Censored Partially Linear Additive Models
-with Low and High Dimensional Covariates.
-
 The response is a censored log survival time. Censoring is handled by Kaplan-Meier weights and the additive part by smoothing
 splines. For p < n the code gives the full model (FM), submodel (SM), pretest (PT), shrinkage (S) and positive-part shrinkage (PS)
 estimators; for p > n the post-selection FM, SM, S and PS estimators.
