@@ -1,5 +1,5 @@
-# Small checks of functions_ch4.R on toy data. Run from the folder code: Rscript test_functions_ch4.R
-source("functions_ch4.R")
+
+source("functions.R")
 
 # Toy data: p = 6 (p1 = p2 = 3), q = 2, normal censoring
 gen_data <- function(n, beta, cens_loc, rho = 0.5) {
@@ -30,14 +30,14 @@ w_ipcw <- numeric(n); w_ipcw[o] <- delta[o] / (n * Gm)
 cat(sprintf("1. sum of weights = %.6f (largest z censored: %s); no censoring gives 1/n: %s; max|eq.(5) - eq.(6)| = %.1e\n",
             sum(w), delta[o][n] == 0, isTRUE(all.equal(km_weights(z, rep(1, n)), rep(1 / n, n))), max(abs(w - w_ipcw))))
 
-# 2. Closed form (12), (13) against the backfitting of Algorithm 2
+
 fit <- fit_plam(z, delta, X, tmat, lam)
 bf <- kmw_backfit(z, delta, X, tmat, lam)
 yhat_bf <- bf$theta[1] + drop(X %*% bf$theta[-1]) + rowSums(bf$f)
 cat(sprintf("2. backfitting: %d iterations; max|beta closed - backfit| = %.1e; max|fitted| diff = %.1e; |beta0| diff = %.1e\n",
             bf$iterations, max(abs(fit$beta - bf$theta[-1])), max(abs(fit$yhat - yhat_bf)), abs(fit$beta0 - bf$theta[1])))
 
-# 3. Leverages and leave-one-out identity (18)
+
 unc <- which(delta == 1)
 ids <- unc[seq(1, length(unc), length.out = 8)]
 dif <- sapply(ids, function(i) {
@@ -48,7 +48,7 @@ dif <- sapply(ids, function(i) {
 cat(sprintf("3. leverages: censored max = %.1e, uncensored in [%.3f, %.3f], tr(H_W) = %.2f <= n1 = %d; loo identity max diff = %.1e\n",
             max(abs(fit$h[delta == 0])), min(fit$h[unc]), max(fit$h[unc]), fit$trH, fit$n1, max(dif)))
 
-# 4. No censoring: psi_hat_i = phi_hat_i
+# 4. No censoring
 phi <- fit$Xt * fit$eps_loo
 cat(sprintf("4. no censoring: max|psi_hat - phi| = %.1e\n", max(abs(psi_hat(z, rep(1, n), phi) - phi))))
 
@@ -153,7 +153,7 @@ for (l8 in c(1e-6, 1e-3, 1, 100)) {
   f8 <- fit_plam(z, delta, X, tmat, c(l8, l8), full = FALSE)
   cat(sprintf("8b. lambda = %g: max|beta_hat - kernel form| = %.1e\n", l8, max(abs(f8$beta - fit_kernel(z, w, X, tmat, c(l8, l8))))))
 }
-# 8c. Sets of the Lasso path of (25): optimality conditions
+
 Xt8 <- dh$X - apply_SA(sc7, dh$X)
 pa8 <- lasso_path_sets(crossprod(Xt8, w7 * dh$X), drop(crossprod(Xt8, w7 * dh$z)), max_size = 2 * bound7)
 k8 <- length(pa8$mu)
