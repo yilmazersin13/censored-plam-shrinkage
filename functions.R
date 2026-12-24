@@ -1,8 +1,5 @@
 # Functions of the paper: right-censored partially linear additive model with Kaplan-Meier weights and smoothing
-# splines. Equation numbers refer to the paper. Base R.
-# Important: rows of z, delta, X and tmat must be in the same order; X has no intercept column.
 
-# Kaplan-Meier (Stute) weights, eq. (5): w_(i) = delta_(i)/(n - i + 1) prod_{r < i} ((n - r)/(n - r + 1))^delta_(r)
 km_weights <- function(z, delta) {
   z <- as.numeric(z); delta <- as.numeric(delta)
   n <- length(z)
@@ -19,7 +16,7 @@ km_weights <- function(z, delta) {
   w
 }
 
-# Penalty matrix K = Q R^{-1} Q' of the natural cubic spline (Green and Silverman 1994)
+
 spline_penalty <- function(v) {
   d <- length(v)
   h <- diff(v)
@@ -38,7 +35,7 @@ spline_penalty <- function(v) {
   Q %*% solve(R, t(Q))
 }
 
-# The same spline through its second derivatives, so that g'K g = s's (accurate for large lambda)
+
 spline_basis <- function(v) {
   d <- length(v)
   h <- diff(v)
@@ -63,7 +60,7 @@ incidence <- function(tk) {
   list(v = v, N = N)
 }
 
-# Weighted smoother of one function, eq. (8): S = N (N'WN + lambda K)^{-1} N'W
+
 smoother_one <- function(tk, w, lambda_k) {
   inc <- incidence(tk)
   K <- spline_penalty(inc$v)
@@ -71,7 +68,7 @@ smoother_one <- function(tk, w, lambda_k) {
   inc$N %*% solve(NtW %*% inc$N + lambda_k * K, NtW)
 }
 
-# Basis of the additive part: sum_k N_k g_k = B theta
+
 additive_basis <- function(tmat) {
   tmat <- as.matrix(tmat)
   n <- nrow(tmat); q <- ncol(tmat)
@@ -91,7 +88,7 @@ weight_parts <- function(basis, w) {
   list(w = w, u = u, Bu = Bu, BWB = tcrossprod(Bu))
 }
 
-# Reference form of the smoother of the sum (used only in the checks)
+
 additive_setup <- function(tmat, lambda) {
   tmat <- as.matrix(tmat)
   q <- ncol(tmat)
@@ -134,7 +131,7 @@ spline_coef <- function(sc, Y) {
 }
 apply_SA <- function(sc, Y) sc$B %*% spline_coef(sc, Y)
 
-# beta_hat = (X'AX)^{-1} X_tilde'W z, eq. (12), and y_hat = H_W z, eq. (13)
+
 plam_core <- function(z, X, sc) {
   w <- sc$w
   p <- ncol(X)
@@ -151,7 +148,7 @@ plam_core <- function(z, X, sc) {
   list(beta = beta, yhat = SzX[, 1] + lin, Xt = Xt, XAX = XAX, trH = trH)
 }
 
-# FM (or any column set) estimator, eqs. (12) and (13), and leave-one-out residuals, eq. (18)
+
 fit_plam <- function(z, delta, X, tmat, lambda, w = NULL, basis = NULL, full = TRUE) {
   z <- as.numeric(z); delta <- as.numeric(delta)  # Important: vectors, not n x 1 matrices
   n <- length(z)
@@ -185,7 +182,7 @@ fit_plam <- function(z, delta, X, tmat, lambda, w = NULL, basis = NULL, full = T
        Xt = Xt, XAX = XAX, H = H, SA = SA, w = w, trH = cf$trH, n1 = sum(delta), lambda = lambda)
 }
 
-# Kaplan-Meier weighted backfitting, Algorithm 2 (used to check the closed form)
+
 kmw_backfit <- function(z, delta, X, tmat, lambda, tol = 1e-10, maxit = 500) {
   n <- length(z)
   tmat <- as.matrix(tmat)
@@ -209,12 +206,12 @@ kmw_backfit <- function(z, delta, X, tmat, lambda, tol = 1e-10, maxit = 500) {
   list(theta = theta, f = f, iterations = it)
 }
 
-# GCV, eq. (14): sum_i w_i (z_i - y_hat_i)^2 / {1 - gam tr(H_W)/n1}^2, gam = 1.4 (Kim and Gu 2004)
+
 gcv_value <- function(fit, gam = 1.4) {
   sum(fit$w * fit$eps^2) / (1 - gam * fit$trH / fit$n1)^2
 }
 
-# Smoothing parameters by the GCV (14) over a grid
+
 choose_lambda <- function(z, delta, X, tmat, grid, refine = FALSE, basis = NULL, gam = 1.4) {
   z <- as.numeric(z); delta <- as.numeric(delta)
   n <- length(z); n1 <- sum(delta)
@@ -248,7 +245,7 @@ choose_lambda <- function(z, delta, X, tmat, grid, refine = FALSE, basis = NULL,
   list(lambda = best, gcv = vals, grid = grid, edge = edge)
 }
 
-# BIC, eq. (15)
+
 bic_value <- function(z, delta, X, tmat, lambda, M, sc = NULL) {
   z <- as.numeric(z); n1 <- sum(delta)
   if (is.null(sc)) sc <- smoother_chol(additive_basis(tmat), km_weights(z, delta), lambda)
@@ -256,7 +253,7 @@ bic_value <- function(z, delta, X, tmat, lambda, M, sc = NULL) {
   log(sum(sc$w * (z - cf$yhat)^2)) + log(n1) / n1 * cf$trH
 }
 
-# Backward elimination with the BIC (Section 3.4), lambda fixed at lambda^FM
+
 backward_bic <- function(z, delta, X, tmat, lambda_fm, basis = NULL) {
   if (is.null(basis)) basis <- additive_basis(tmat)
   sc <- smoother_chol(basis, km_weights(z, delta), lambda_fm)
@@ -272,7 +269,7 @@ backward_bic <- function(z, delta, X, tmat, lambda_fm, basis = NULL) {
   list(S1 = M, bic = cur)
 }
 
-# Terms psi_i of Stute (1996), eqs. (19) and (20)
+
 psi_hat <- function(z, delta, phi) {
   z <- as.numeric(z); delta <- as.numeric(delta)
   if (any(duplicated(z))) warning("ties among z: the sums of eq. (19) assume no ties")
@@ -289,7 +286,7 @@ psi_hat <- function(z, delta, phi) {
   phi * (g0 * delta) + g1 * (1 - delta) - g2
 }
 
-# Plug-in covariance with leave-one-out residuals and T_n = n beta2' Sigma22^{-1} beta2, eq. (21)
+
 sigma_hat <- function(fit, z, delta) {
   psi <- psi_hat(z, delta, fit$Xt * fit$eps_loo)
   Pi <- cov(psi)
@@ -304,7 +301,7 @@ test_Tn <- function(fit, z, delta, idx2) {
   drop(n * t(b2) %*% solve(Sig[idx2, idx2, drop = FALSE], b2))
 }
 
-# PT, S and PS estimators, eqs. (22) to (24)
+
 # Important: S and PS need p2 >= 3
 shrink_lowdim <- function(b1_fm, b1_sm, Tn, p2, alpha = 0.05) {
   if (p2 < 3) stop("p2 < 3: S and PS are not used (Section 4.2); change the design or the data")
@@ -316,7 +313,7 @@ shrink_lowdim <- function(b1_fm, b1_sm, Tn, p2, alpha = 0.05) {
        PS = b1_sm + max(1 - (p2 - 2) / Tn, 0) * d)
 }
 
-# Whole p < n procedure (Section 4); idx1 = columns of X1, or NULL for the backward BIC
+
 lowdim_estimators <- function(z, delta, X, tmat, lambda_grid, idx1 = NULL, alpha = 0.05, refine = FALSE, gam = 1.4,
                               lambda_fix = NULL) {
   basis <- additive_basis(tmat)
@@ -338,7 +335,7 @@ lowdim_estimators <- function(z, delta, X, tmat, lambda_grid, idx1 = NULL, alpha
               max_lev = max(fit_o$h[delta == 1]), edge = c(ch_fm$edge, ch_sm$edge), fit_fm = fit_o))
 }
 
-# Bootstrap of the whole fit (KM weights recomputed, lambda fixed), a check of (21)
+
 boot_cov <- function(z, delta, X, tmat, lambda, B = 200) {
   n <- length(z)
   X <- matrix(X, nrow = n); tmat <- as.matrix(tmat)
@@ -364,7 +361,7 @@ A_half <- function(SA, w) {
   e$vectors %*% (pmax(e$values, 0)^0.5 * t(e$vectors))
 }
 
-# Lasso path of (25) by coordinate descent (used to check lasso_path_sets)
+
 lasso_path <- function(zs, Xs, nmu = 60, ratio = 1e-3, tol = 1e-7, maxit = 1000, max_size = Inf) {
   p <- ncol(Xs)
   xx <- colSums(Xs^2)
@@ -409,7 +406,7 @@ lasso_path <- function(zs, Xs, nmu = 60, ratio = 1e-3, tol = 1e-7, maxit = 1000,
   list(mu = mus[1:m], beta = path[, 1:m, drop = FALSE])
 }
 
-# All sets of nonzero coefficients on the Lasso path of (25) (Osborne et al. 2000; Efron et al. 2004)
+
 lasso_path_sets <- function(G, cc, max_size = Inf) {
   cc <- unname(cc); dimnames(G) <- NULL
   p <- length(cc)
@@ -446,7 +443,7 @@ lasso_path_sets <- function(G, cc, max_size = Inf) {
   list(sets = sets, mu = mus, kkt = kkt)
 }
 
-# S1hat by the EBIC (26) over the nonempty sets of the Lasso path with |M| <= floor(n1/log n1)
+
 select_S1 <- function(z, delta, X, tmat, lambda, basis = NULL) {
   z <- as.numeric(z)
   n <- length(z); p <- ncol(X)
@@ -474,7 +471,7 @@ select_S1 <- function(z, delta, X, tmat, lambda, basis = NULL) {
   best
 }
 
-# Weighted ridge (28) and threshold (29); a_n = kappa1 n^(-1/8), r_n as in Gao et al. (2017)
+
 weighted_ridge <- function(z, X, SA, w, S1, kappa1, kappa2, nu = 1/8) {
   n <- length(z); p <- ncol(X)
   an <- kappa1 * n^(-nu)
@@ -510,8 +507,7 @@ ridge_path <- function(z, X, SA, w, S1, cs) {
   })
 }
 
-# kappa1 and kappa2 by 5-fold cross-validation (Section 5.2)
-# Important: S1hat is selected on all data before the cross-validation, as in Section 5.2
+
 cv_kappa <- function(z, delta, X, tmat, lambda, S1, kappa1_grid, kappa2_grid, nfold = 5, seed = 1, basis = NULL, nu = 1/8,
                      min_s2 = 3) {
   n <- length(z); n1 <- sum(delta); p <- ncol(X)
@@ -547,7 +543,7 @@ cv_kappa <- function(z, delta, X, tmat, lambda, S1, kappa1_grid, kappa2_grid, nf
        s2_restricted = restricted)
 }
 
-# Whole p > n procedure (Section 5)
+
 highdim_estimators <- function(z, delta, X, tmat, lambda_grid, kappa1_grid, kappa2_grid, seed = 1, refine = FALSE, gam = 1.4,
                                min_s2 = 3) {
   z <- as.numeric(z)
