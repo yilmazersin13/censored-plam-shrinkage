@@ -11,11 +11,11 @@ estimators; for p > n the post-selection FM, SM, S and PS estimators.
 
 ## Files
 
-- `code/functions_ch4.R`: estimators and tuning rules of the paper.
-- `code/test_functions_ch4.R`: small checks of the functions.
-- `code/sim_ch4.R`: simulation study (Section 7).
+- `code/functions.R`: estimators and tuning rules of the paper.
+- `code/test_functions.R`: small checks of the functions.
+- `code/sim.R`: simulation study (Section 7).
 - `code/theorem4_exact_ratios.R`, `code/make_fig_sim_remse.R`: Theorem 4 values of Table 2 and Figure 1.
-- `code/realdata_ch4.R`: data examples (Section 8), PBC and VDX data.
+- `code/realdata.R`: data examples (Section 8), PBC and VDX data.
 - `code/check_gcv_factor.R`: the two checks of Section 3.3.
 - `data/README.md`: where the data come from.
 
@@ -27,11 +27,11 @@ R 4.3 or later, base R with the package `survival`; `Biobase` and `breastCancerV
 
 Set the working directory to the folder `code`, then run:
 
-1. `test_functions_ch4.R` (less than a minute).
-2. `sim_ch4.R`: `quick_test <- TRUE` is a short code check; `quick_test <- FALSE` is the full study (about 4 hours on 4 cores).
+1. `test_functions.R` (less than a minute).
+2. `sim.R`: `quick_test <- TRUE` is a short code check; `quick_test <- FALSE` is the full study (about 4 hours on 4 cores).
    Results go to `results/simulation/`.
 3. `theorem4_exact_ratios.R`, then `make_fig_sim_remse.R` (after the full study).
-4. `realdata_ch4.R` (about 5 minutes on 4 cores; needs `vdx.rds`, see `data/README.md`). Results go to `results/realdata/`.
+4. `realdata.R` (about 5 minutes on 4 cores; needs `vdx.rds`, see `data/README.md`). Results go to `results/realdata/`.
 5. `check_gcv_factor.R` (optional, about 5 minutes).
 
 Each simulation replication has its own seed, so the results do not depend on the number of cores.
